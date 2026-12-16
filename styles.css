@@ -1,67 +1,91 @@
 :root {
-  --ivory: #FFFDF6; --parchment: #F3ECDD; --parchment-deep: #E9DFC9; --stone: #C9BFA8;
-  --gold: #C9A34E; --ink: #3A2F1E; --ink-soft: #8A7A5C; --red: #A32D2D;
+  --ivory: #FFFDF5; --cream: #F4E9D2; --floor: #E7D7B6; --gold: #C9A34E; --brass-dark: #6B4A16;
+  --ink: #3A2608; --ink-soft: #7A6A4C; --navy: #1F3557; --red: #B0302B; --green: #2F6B1A; --amber: #9A5B0C;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--parchment-deep); color: var(--ink); font-family: Georgia, 'Times New Roman', serif; }
+html, body {
+  margin: 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif;
+  background: radial-gradient(ellipse at top, #F6E6BF 0%, #E2CB9C 60%, #CDB27E 100%) fixed;
+}
 main {
-  max-width: 430px; margin: 0 auto; min-height: 100dvh; background: var(--parchment);
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); position: relative;
+  max-width: 430px; margin: 0 auto; min-height: 100dvh; position: relative;
+  background: #E7D7B6; box-shadow: 0 0 60px rgba(58, 38, 8, .25);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
 .stage { position: relative; }
 .scene { display: block; width: 100%; height: auto; }
-.team { cursor: pointer; outline: none; }
-.team:focus-visible .hit { stroke: var(--gold); stroke-width: 1.5; }
+.team, .sign { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.team:focus-visible .hit, .sign:focus-visible .hit { stroke: var(--gold); stroke-width: 4; }
+
 .banner { margin: 0; padding: 10px 16px; background: #FAEEDA; color: #633806; font-size: 14px; text-align: center; }
+
 .clogged {
-  position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); width: min(80%, 320px);
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(80%, 320px);
   padding: 18px 20px; text-align: center; font-size: 16px; background: var(--ivory);
-  border: 1.5px solid var(--gold); border-radius: 12px; box-shadow: 0 8px 24px rgba(58, 47, 30, .18);
+  border: 2px solid var(--gold); border-radius: 16px; box-shadow: 0 10px 30px rgba(58, 38, 8, .3);
 }
 .clogged p { margin: 0 0 12px; }
 .clogged[hidden] { display: none; }
-.clogged button {
-  font: inherit; padding: 12px 24px; min-height: 44px; border-radius: 999px;
+.clogged button, .sheet-close {
+  font: inherit; padding: 10px 22px; min-height: 44px; border-radius: 999px;
   border: 1.5px solid var(--ink); background: var(--ivory); color: var(--ink);
 }
-.team-card {
-  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
-  min-width: 200px; padding: 14px 18px; background: var(--ivory); border: 1.5px solid var(--gold);
-  border-radius: 12px; box-shadow: 0 8px 24px rgba(58, 47, 30, .18);
+
+/* Standings bottom sheet */
+.sheet-backdrop {
+  position: absolute; inset: 0; z-index: 10; display: flex; align-items: flex-end;
+  background: rgba(30, 20, 5, .35);
 }
-.team-card-title { margin: 0 0 8px; font-size: 17px; }
-.team-card dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 0; font-size: 15px; }
-.team-card dt { color: var(--ink-soft); }
-.team-card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.sheet {
+  width: 100%; padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  background: var(--ivory); border-radius: 22px 22px 0 0; border-top: 3px solid var(--gold);
+  box-shadow: 0 -10px 30px rgba(58, 38, 8, .25);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.sheet h2 { margin: 0; font-family: 'Cinzel', Georgia, serif; font-size: 18px; color: var(--navy); }
+.sheet table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sheet th { font-weight: 400; font-size: 12px; color: var(--ink-soft); text-align: right; padding: 4px 6px; }
+.sheet td { padding: 0 6px; height: 44px; text-align: right; border-top: 1px solid #EADFC6; }
+.sheet th:nth-child(2), .sheet td:nth-child(2) { text-align: left; width: 100%; }
+.sheet td:first-child { color: var(--ink-soft); font-size: 13px; }
+.sheet tr.zone-safe td:last-child { color: var(--green); font-weight: 700; }
+.sheet tr.zone-warning td:last-child { color: var(--amber); font-weight: 700; }
+.sheet tr.zone-water td { background: #E3F4F6; }
+.sheet tr.zone-water td:last-child { color: var(--red); font-weight: 700; }
+.sheet tr.rim-above td { border-bottom: 3px solid var(--gold); }
+.sheet tr.is-highlight td:nth-child(2) { font-weight: 700; }
 
 /* Motion: only for people who haven't asked to reduce it. */
-.swirl, .team { transform-box: view-box; }
-.swirl { transform-origin: 160px 386px; }
+.swirl, .bob, .team { transform-box: view-box; }
+.swirl { transform-origin: 540px 1222px; }
 @media (prefers-reduced-motion: no-preference) {
-  .swirl { animation: swirl 9s linear infinite; }
-  .zone-water { animation: bob 3.2s ease-in-out infinite; }
-  .zone-water:nth-of-type(2n) { animation-delay: -1.6s; }
-  .team.splash { animation: splash 900ms cubic-bezier(.3, .6, .4, 1) 1; }
+  .swirl { animation: swirl 14s linear infinite; }
+  .duck .bob { animation: bob 3.4s ease-in-out infinite; }
+  .duck:nth-of-type(odd) .bob { animation-delay: -1.7s; }
+  .team.duck.splash { animation: splash 1s cubic-bezier(.3, .6, .4, 1) 1; }
   .team.hop { animation: hop 700ms ease-out 1; }
   .scene.flushing .swirl { animation: swirl 1.2s linear 3; }
-  .scene.flushing .zone-water { transform-origin: 160px 386px; animation: flush 3.6s ease-in-out 1; }
+  .scene.flushing .duck { transform-origin: 540px 1222px; animation: flush 3.6s ease-in-out 1; }
 }
 @keyframes swirl { to { transform: rotate(360deg); } }
-@keyframes bob { 50% { transform: translateY(2px); } }
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(5px) rotate(-2deg); }
+}
 @keyframes splash {
-  0% { transform: translateY(-60px); opacity: 0; }
-  60% { transform: translateY(4px); opacity: 1; }
-  80% { transform: translateY(-3px); }
+  0% { transform: translateY(-260px); opacity: 0; }
+  55% { transform: translateY(14px); opacity: 1; }
+  75% { transform: translateY(-8px); }
   100% { transform: translateY(0); }
 }
 @keyframes hop {
   0%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-16px); }
-  70% { transform: translateY(2px); }
+  40% { transform: translateY(-22px); }
+  70% { transform: translateY(3px); }
 }
 @keyframes flush {
   0% { transform: rotate(0) scale(1); opacity: 1; }
-  60% { transform: rotate(540deg) scale(.2); opacity: 0; }
-  61% { transform: rotate(0) scale(.2); opacity: 0; }
+  60% { transform: rotate(540deg) scale(.15); opacity: 0; }
+  61% { transform: rotate(0) scale(.15); opacity: 0; }
   100% { transform: rotate(0) scale(1); opacity: 1; }
 }

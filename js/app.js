@@ -1,7 +1,7 @@
 // Wiring: fetch the sheet, cache it, render, refresh, and handle failures.
 import { parseCsv } from './csv.js';
 import { buildSettings, buildStandings, rimCrossings, zonesByName } from './standings.js';
-import { mountScene, showTeamCard, playEffects } from './scene.js';
+import { mountScene, showStandings, playEffects } from './scene.js';
 import { createStore, looksLikeTeamsCsv, looksLikeSettingsCsv } from './storage.js';
 import { fetchText } from './fetch.js';
 import { REFRESH_MS, sources } from './config.js';
@@ -35,10 +35,7 @@ function render({ teamRows, settingsRows }, { effects }) {
   current = vm;
   clogged.hidden = true;
   mountScene(stage, vm, {
-    onTeamTap: (name) => {
-      const entry = current.bowl.find((b) => b.name === name);
-      if (entry) showTeamCard(stage, entry);
-    },
+    onTeamTap: (name) => showStandings(stage, current, name),
   });
   if (!effects) return;
   const crossings = rimCrossings(store.loadSeenZones(), vm.bowl);
