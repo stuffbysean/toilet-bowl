@@ -76,3 +76,23 @@ test('week 17 ducks show week 17 scores, not gaps', () => {
   assert.ok(svg.includes('ESCAPED'));
   assert.ok(!svg.includes('−3.2'));
 });
+
+// --- Long real-world names ---
+import { wrapName } from '../js/scene.js';
+test('wrapName splits on words into at most two lines', () => {
+  assert.deepEqual(wrapName('Darn Tuten', 13), ['Darn Tuten']);
+  assert.deepEqual(wrapName('Beast of Burden', 13), ['Beast of', 'Burden']);
+  assert.deepEqual(wrapName("Don't Fear the Reaper", 13), ["Don't Fear", 'the Reaper']);
+  const three = wrapName('One Two Three Four Five Six Seven', 13);
+  assert.equal(three.length, 2);
+  assert.ok(three[1].endsWith('…'));
+  assert.deepEqual(wrapName('Supercalifragilistic', 13), ['Supercalifragilistic']); // one long word stays whole (squeezed when drawn)
+});
+
+test('long names never share a line with the gap on the sign', () => {
+  const rows = teamRows().map((r) => (r.name === 'Nate' ? { ...r, name: 'Bo Bonhomme Extraordinaire' } : r));
+  const svg = sceneSvg(vmFor(rows));
+  assert.ok(svg.includes('>Bo Bonhomme<'));
+  assert.ok(svg.includes('>Extraordinaire<'));
+  assert.ok(svg.includes('+12.1'));
+});

@@ -10,11 +10,12 @@ const INK = '#3A2608', NAVY = '#1F3557', RED = '#B0302B', GREEN = '#2F6B1A', AMB
 // Measured from the art.
 const COLUMN_X = [88, 264, 448, 637, 818, 993];
 const PLATE_Y = 545;
-const SIGN = { x: 362, y: 770, w: 356, h: 268 };
-const SIGN_ROWS_Y = [862, 910, 958, 1006];
+const SIGN = { x: 345, y: 688, w: 390, h: 404 };
+const SIGN_ROW = { top: 770, h: 78 };
 const WATER = { cx: 540, cy: 1222, rx: 195, ry: 58 };
 const WATERLINE = 1250;
 const DUCK = { w: 140, h: 162, xs: [442, 640] };
+const TAG = { y: 1366, w: 214, h: 112, xs: [428, 652] };
 
 export function escapeXml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -22,11 +23,34 @@ export function escapeXml(s) {
   })[ch]);
 }
 
-const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
-// Squeeze long names into a fixed width instead of overflowing their plate.
-const fit = (name, max) => (name.length > 7 ? `textLength="${max}" lengthAdjust="spacingAndGlyphs"` : '');
+// Split a team name into at most `maxLines` lines of about `perLine` characters, on word breaks.
+// A single word longer than a line stays whole (it is squeezed when drawn); overflow ends in "…".
+export function wrapName(name, perLine, maxLines = 2) {
+  const words = String(name ?? '').trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  for (const word of words) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && `${last} ${word}`.length <= perLine) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  if (lines.length <= maxLines) return lines.length ? lines : [''];
+  const kept = lines.slice(0, maxLines);
+  const rest = lines.slice(maxLines - 1).join(' ');
+  kept[maxLines - 1] = rest.length > perLine ? `${rest.slice(0, perLine - 1).trimEnd()}…` : rest;
+  return kept;
+}
+
 const text = (x, y, content, style, extra = '') =>
   `<text x="${x}" y="${y}" ${extra} style="${style}">${escapeXml(content)}</text>`;
+// Squeeze a line into maxWidth only when it would not fit at its font size.
+const squeeze = (line, fontSize, maxWidth) =>
+  line.length * fontSize * 0.5 > maxWidth ? `textLength="${maxWidth}" lengthAdjust="spacingAndGlyphs"` : '';
+// Draw wrapped name lines centred on (cy) vertically.
+function nameLines(lines, x, cy, { size, gap, maxWidth, anchor = 'middle', style }) {
+  const first = cy - ((lines.length - 1) * gap) / 2 + size * 0.35;
+  return lines.map((line, i) => text(x, first + i * gap, line, `${style};font-size:${size}px`,
+    `text-anchor="${anchor}" ${squeeze(line, size, maxWidth)}`)).join('');
+}
 // Carved-into-marble text: a light highlight under a dark fill.
 const engraved = (x, y, content, style) =>
   text(x, y + 2, content, `${style};fill:rgba(255,248,230,.85)`, 'text-anchor="middle"')
@@ -86,11 +110,13 @@ function temple(vm) {
 }
 
 function nameplate(cx, team) {
-  const w = 150, h = 60, x = cx - w / 2, y = PLATE_Y - h / 2;
+  const w = 168, h = 80, x = cx - w / 2, y = PLATE_Y - h / 2;
+  const lines = wrapName(team.name, 12);
   return `<g class="plate" filter="url(#soft)">`
-    + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="url(#brass)" stroke="#6B4A16" stroke-width="2.5"/>`
-    + `<circle cx="${x + 12}" cy="${PLATE_Y}" r="3.5" fill="#6B4A16"/><circle cx="${x + w - 12}" cy="${PLATE_Y}" r="3.5" fill="#6B4A16"/>`
-    + text(cx, PLATE_Y + 10, clip(team.name, 14), `fill:${INK};${BODY};font-size:28px;font-weight:700`, `text-anchor="middle" ${fit(team.name, 118)}`)
+    + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="url(#brass)" stroke="#6B4A16" stroke-width="2.5"/>`
+    + [[x + 8, y + 8], [x + w - 8, y + 8], [x + 8, y + h - 8], [x + w - 8, y + h - 8]]
+      .map(([rx, ry]) => `<circle cx="${rx}" cy="${ry}" r="3" fill="#6B4A16"/>`).join('')
+    + nameLines(lines, cx, PLATE_Y, { size: 24, gap: 27, maxWidth: 136, style: `fill:${INK};${BODY};font-weight:700` })
     + `</g>`;
 }
 
@@ -100,23 +126,27 @@ function sign(vm) {
   const rows = vm.bowl.filter((b) => b.zone !== 'water').slice(0, 4);
   const { x, y, w, h } = SIGN;
   return `<g class="sign">`
-    + `<path d="M383 762 L${x + 40} ${y + 6} M697 762 L${x + w - 40} ${y + 6}" stroke="#6B4A16" stroke-width="3"/>`
-    + `<g filter="url(#drop)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="url(#enamel)" stroke="${NAVY}" stroke-width="5"/></g>`
-    + `<rect x="${x + 10}" y="${y + 10}" width="${w - 20}" height="${h - 20}" rx="15" fill="none" stroke="${NAVY}" stroke-width="1.5" opacity=".5"/>`
+    + `<path d="M383 762 L${x + 50} ${y + 6} M697 762 L${x + w - 50} ${y + 6}" stroke="#6B4A16" stroke-width="3"/>`
+    + `<g filter="url(#drop)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="url(#enamel)" stroke="${NAVY}" stroke-width="5"/></g>`
+    + `<rect x="${x + 10}" y="${y + 10}" width="${w - 20}" height="${h - 20}" rx="17" fill="none" stroke="${NAVY}" stroke-width="1.5" opacity=".5"/>`
     + `<rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>`
-    + text(540, y + 44, title, `fill:${NAVY};${SERIF};font-size:24px;font-weight:600;letter-spacing:3px`, 'text-anchor="middle"')
-    + `<path d="M${x + 40} ${y + 58} H${x + w - 40}" stroke="${NAVY}" stroke-width="1.5" opacity=".4"/>`
-    + rows.map((b, i) => signRow(b, SIGN_ROWS_Y[i], flush)).join('')
+    + text(540, y + 46, title, `fill:${NAVY};${SERIF};font-size:24px;font-weight:600;letter-spacing:3px`, 'text-anchor="middle"')
+    + `<path d="M${x + 40} ${y + 62} H${x + w - 40}" stroke="${NAVY}" stroke-width="1.5" opacity=".4"/>`
+    + rows.map((b, i) => signRow(b, SIGN_ROW.top + i * SIGN_ROW.h, flush, i < rows.length - 1)).join('')
     + `</g>`;
 }
 
-function signRow(b, y, flush) {
+function signRow(b, top, flush, divider) {
+  const cy = top + SIGN_ROW.h / 2;
   const gapColor = b.zone === 'warning' ? AMBER : GREEN;
   const rank = b.gap === null && !flush ? '' : String(b.rank);
+  const nameRight = flush ? 715 : 606;
+  const lines = wrapName(b.name, flush ? 19 : 14);
   return `<g class="team zone-${b.zone}" data-name="${escapeXml(b.name)}" role="button" tabindex="0">`
-    + text(392, y, rank, `fill:#8A7A5C;${BODY};font-size:24px`, 'text-anchor="middle"')
-    + text(414, y, clip(b.name, 11), `fill:${INK};${BODY};font-size:34px`)
-    + (flush ? '' : text(698, y, formatGap(b.gap, b.zone), `fill:${gapColor};${BODY};font-size:32px;font-weight:700;font-variant-numeric:tabular-nums`, 'text-anchor="end"'))
+    + text(376, cy + 8, rank, `fill:#8A7A5C;${BODY};font-size:24px`, 'text-anchor="middle"')
+    + nameLines(lines, 398, cy, { size: 28, gap: 30, maxWidth: nameRight - 398, anchor: 'start', style: `fill:${INK};${BODY}` })
+    + (flush ? '' : text(718, cy + 11, formatGap(b.gap, b.zone), `fill:${gapColor};${BODY};font-size:31px;font-weight:700;font-variant-numeric:tabular-nums`, 'text-anchor="end"'))
+    + (divider ? `<path d="M${SIGN.x + 26} ${top + SIGN_ROW.h} H${SIGN.x + SIGN.w - 26}" stroke="#D9CBA8" stroke-width="1.5"/>` : '')
     + `</g>`;
 }
 
@@ -137,15 +167,15 @@ function duck(b, i, flush, leading) {
   const top = WATERLINE - DUCK.h * 0.86 + lift;
   const mirror = i === 1 ? ` transform="translate(${cx * 2} 0) scale(-1 1)"` : '';
   const value = flush ? b.wk17.toFixed(1) : formatGap(b.gap, b.zone);
-  const labelY = top - 48;
-  const w = 190, h = 72;
+  const tx = TAG.xs[i];
+  const lines = wrapName(b.name, 14);
   return `<g class="team duck zone-water" data-name="${escapeXml(b.name)}" role="button" tabindex="0">`
-    + `<rect class="hit" x="${cx - 100}" y="${labelY - 4}" width="200" height="${WATERLINE - labelY + 14}" fill="transparent"/>`
+    + `<rect class="hit" x="${tx - TAG.w / 2}" y="${top}" width="${TAG.w}" height="${TAG.y + TAG.h - top}" fill="transparent"/>`
     + `<g class="bob"><g clip-path="url(#above-water)"><image href="assets/duck.png" x="${cx - DUCK.w / 2}" y="${top}" width="${DUCK.w}" height="${DUCK.h}"${mirror}/></g>`
     + `<ellipse cx="${cx}" cy="${WATERLINE + 2}" rx="68" ry="9" fill="rgba(255,255,255,.5)"/></g>`
-    + `<g filter="url(#soft)"><rect x="${cx - w / 2}" y="${labelY}" width="${w}" height="${h}" rx="18" fill="url(#enamel)" stroke="${RED}" stroke-width="3"/></g>`
-    + text(cx, labelY + 30, clip(b.name, 14), `fill:${INK};${BODY};font-size:28px;font-weight:700`, `text-anchor="middle" ${fit(b.name, 160)}`)
-    + text(cx, labelY + 61, value, `fill:${flush ? INK : RED};${BODY};font-size:26px;font-weight:700;font-variant-numeric:tabular-nums`, 'text-anchor="middle"')
+    + `<g filter="url(#soft)"><rect x="${tx - TAG.w / 2}" y="${TAG.y}" width="${TAG.w}" height="${TAG.h}" rx="20" fill="url(#enamel)" stroke="${RED}" stroke-width="3"/></g>`
+    + nameLines(lines, tx, TAG.y + 36, { size: 25, gap: 28, maxWidth: TAG.w - 24, style: `fill:${INK};${BODY};font-weight:700` })
+    + text(tx, TAG.y + TAG.h - 16, value, `fill:${flush ? INK : RED};${BODY};font-size:28px;font-weight:700;font-variant-numeric:tabular-nums`, 'text-anchor="middle"')
     + `</g>`;
 }
 
@@ -162,9 +192,9 @@ function rimTag(vm) {
 
 function plaque(vm) {
   return `<g class="plaque" filter="url(#drop)">`
-    + `<rect x="345" y="1420" width="390" height="130" rx="16" fill="url(#brass)" stroke="#6B4A16" stroke-width="3"/>`
-    + text(540, 1465, `League loser, ${vm.season}`, `fill:${INK};${SERIF};font-size:26px;letter-spacing:2px`, 'text-anchor="middle"')
-    + text(540, 1522, clip(vm.matchup.loser, 14), `fill:${RED};${SERIF};font-size:46px;font-weight:600`, 'text-anchor="middle"')
+    + `<rect x="345" y="1505" width="390" height="130" rx="16" fill="url(#brass)" stroke="#6B4A16" stroke-width="3"/>`
+    + text(540, 1550, `League loser, ${vm.season}`, `fill:${INK};${SERIF};font-size:26px;letter-spacing:2px`, 'text-anchor="middle"')
+    + text(540, 1607, wrapName(vm.matchup.loser, 16, 1)[0], `fill:${RED};${SERIF};font-size:46px;font-weight:600`, 'text-anchor="middle"')
     + `</g>`;
 }
 
