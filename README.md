@@ -20,6 +20,13 @@ Don't rename the `teams` or `settings` tabs or change their header rows.
 - Plain HTML, CSS and ES modules. No build step, no dependencies.
 - Hosted on GitHub Pages from `main` (root), with the custom domain in `CNAME`.
 
+## Deploying a code or design change
+
+GitHub Pages lets phones cache JS and CSS for 4 hours. Before committing a change, run
+`sh scripts/bump-version.sh`: it stamps a new `?v=` on every script and stylesheet in
+`index.html`, so phones download the new files on their next visit (the page itself is
+only cached for 10 minutes). Score updates in the sheet don't need this.
+
 ## Developing
 
 - `npm test` runs the unit tests (Node 20+).
