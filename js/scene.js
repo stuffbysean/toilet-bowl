@@ -73,40 +73,55 @@ function floor() {
 
 function toilet(vm) {
   const lidTeams = vm.bowl.filter((b) => b.zone !== 'water');
-  const waterTeams = vm.bowl.filter((b) => b.zone === 'water');
+  const flush = vm.mode === 'flush' && vm.matchup;
+  const waterTeams = flush ? vm.matchup.teams : vm.bowl.filter((b) => b.zone === 'water');
+  const lidTitle = flush ? 'Escaped' : vm.mode === 'kickoff' ? 'Awaiting kickoff' : 'Safe, for now';
   return [
     `<rect x="104" y="138" width="112" height="44" rx="8" fill="${C.tank}" stroke="${C.stone}" stroke-width="1.5"/>`,
     `<rect x="190" y="148" width="18" height="5" rx="2" fill="${C.gold}"/>`,
     `<rect x="84" y="164" width="152" height="190" rx="60" fill="${C.porcelain}" stroke="${C.stone}" stroke-width="2"/>`,
-    text(160, 206, 'Safe, for now', `fill:${C.inkSoft};${BODY};font-size:11px;font-style:italic`, 'text-anchor="middle"'),
-    lidTeams.slice(0, 4).map((b, i) => teamRow(b, LID_ROWS_Y[i], 'lid')).join(''),
+    text(160, 206, lidTitle, `fill:${C.inkSoft};${BODY};font-size:11px;font-style:italic`, 'text-anchor="middle"'),
+    lidTeams.slice(0, 4).map((b, i) => teamRow(b, LID_ROWS_Y[i], 'lid', flush ? '' : null)).join(''),
     `<path d="M30 388 C34 452 98 472 118 494 L112 540 L208 540 L202 494 C222 472 286 452 290 388 Z" fill="${C.porcelain}" stroke="${C.stone}" stroke-width="2"/>`,
     `<path d="M60 436 C90 466 230 466 260 436" fill="none" stroke="#EFE9DC" stroke-width="6"/>`,
     `<ellipse cx="160" cy="382" rx="132" ry="54" fill="${C.porcelain}" stroke="${C.gold}" stroke-width="4"/>`,
     `<ellipse class="water" cx="160" cy="386" rx="106" ry="40" fill="${C.water}" stroke="${C.waterLine}"/>`,
-    `<g class="swirl"><path d="M96 386 C110 362 210 362 224 386 M116 396 C132 410 188 410 204 396" fill="none" stroke="${C.waterLine}" stroke-width="1.5"/></g>`,
-    waterTeams.slice(0, 2).map((b, i) => teamRow(b, WATER_ROWS_Y[i], 'water')).join(''),
+    `<clipPath id="water-clip"><ellipse cx="160" cy="386" rx="106" ry="40"/></clipPath>`,
+    `<g clip-path="url(#water-clip)"><g class="swirl"><path d="M96 386 C110 362 210 362 224 386 M116 396 C132 410 188 410 204 396 M70 380 C100 350 220 350 250 380" fill="none" stroke="${C.waterLine}" stroke-width="1.5"/></g></g>`,
+    waterTeams.slice(0, 2).map((b, i) => teamRow(b, WATER_ROWS_Y[i], 'water', flush ? b.wk17.toFixed(1) : null)).join(''),
     rimTag(vm),
+    flush && vm.matchup.loser ? plaque(vm) : '',
   ].join('');
 }
 
-function teamRow(b, y, place) {
+// `value` overrides the gap text: '' hides it, a string shows it (week 17 score).
+function teamRow(b, y, place, value = null) {
   const inWater = place === 'water';
-  const gapColor = b.zone === 'water' ? C.red : b.zone === 'warning' ? C.amber : C.green;
+  const gapColor = value !== null ? C.ink : b.zone === 'water' ? C.red : b.zone === 'warning' ? C.amber : C.green;
   const nameColor = inWater ? C.waterInk : C.ink;
   const [rankX, nameX, gapX, hitX, hitW] = inWater ? [86, 98, 224, 70, 180] : [98, 110, 226, 86, 148];
   return `<g class="team zone-${b.zone}" data-name="${escapeXml(b.name)}" role="button" tabindex="0">`
     + `<rect class="hit" x="${hitX}" y="${y - 18}" width="${hitW}" height="26" fill="transparent"/>`
-    + text(rankX, y, String(b.rank), `fill:${C.inkSoft};${BODY};font-size:11px`, 'text-anchor="middle"')
+    + text(rankX, y, b.gap === null && value === null ? '' : String(b.rank), `fill:${C.inkSoft};${BODY};font-size:11px`, 'text-anchor="middle"')
     + text(nameX, y, clip(b.name, 11), `fill:${nameColor};${BODY};font-size:14px`)
-    + text(gapX, y, formatGap(b.gap, b.zone), `fill:${gapColor};${BODY};font-size:14px;font-variant-numeric:tabular-nums`, 'text-anchor="end"')
+    + text(gapX, y, value ?? formatGap(b.gap, b.zone), `fill:${gapColor};${BODY};font-size:14px;font-variant-numeric:tabular-nums`, 'text-anchor="end"')
     + `</g>`;
 }
 
-function rimTag() {
-  const label = 'the rim';
+const RIM_LABELS = { normal: 'the rim', tied: 'tied at the rim', kickoff: 'kickoff pending' };
+
+function rimTag(vm) {
+  const label = vm.mode === 'flush' ? 'head to head' : RIM_LABELS[vm.rim] ?? 'the rim';
   return `<g class="rim-tag"><rect x="105" y="446" width="110" height="20" rx="10" fill="${C.gold}"/>`
     + text(160, 460, label, `fill:#412402;${BODY};font-size:11px;letter-spacing:1px`, 'text-anchor="middle"')
+    + `</g>`;
+}
+
+function plaque(vm) {
+  return `<g class="plaque">`
+    + `<rect x="60" y="476" width="200" height="56" rx="6" fill="${C.ivory}" stroke="${C.gold}" stroke-width="3"/>`
+    + text(160, 496, `League loser, ${vm.season}`, `fill:${C.inkSoft};${SERIF};font-size:11px;letter-spacing:1px`, 'text-anchor="middle"')
+    + text(160, 520, clip(vm.matchup.loser, 16), `fill:${C.red};${SERIF};font-size:18px;font-weight:600`, 'text-anchor="middle"')
     + `</g>`;
 }
 
@@ -124,6 +139,21 @@ function footer(vm) {
 }
 
 // ---- DOM helpers (browser only) ----
+
+// Adds one-shot animation classes; CSS decides whether they move (reduced motion).
+export function playEffects(container, { fell = [], climbed = [], flush = false } = {}) {
+  const once = (el, cls) => {
+    if (!el) return;
+    el.classList.remove(cls);
+    el.getBoundingClientRect(); // restart the animation if it is already set
+    el.classList.add(cls);
+    el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+  };
+  const team = (name) => container.querySelector(`.team[data-name="${CSS.escape(name)}"]`);
+  fell.forEach((n) => once(team(n), 'splash'));
+  climbed.forEach((n) => once(team(n), 'hop'));
+  if (flush) once(container.querySelector('.scene'), 'flushing');
+}
 
 export function mountScene(container, vm, { onTeamTap } = {}) {
   container.innerHTML = sceneSvg(vm);

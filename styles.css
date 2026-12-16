@@ -27,3 +27,35 @@ main {
 .team-card dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 0; font-size: 15px; }
 .team-card dt { color: var(--ink-soft); }
 .team-card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Motion: only for people who haven't asked to reduce it. */
+.swirl, .team { transform-box: view-box; }
+.swirl { transform-origin: 160px 386px; }
+@media (prefers-reduced-motion: no-preference) {
+  .swirl { animation: swirl 9s linear infinite; }
+  .zone-water { animation: bob 3.2s ease-in-out infinite; }
+  .zone-water:nth-of-type(2n) { animation-delay: -1.6s; }
+  .team.splash { animation: splash 900ms cubic-bezier(.3, .6, .4, 1) 1; }
+  .team.hop { animation: hop 700ms ease-out 1; }
+  .scene.flushing .swirl { animation: swirl 1.2s linear 3; }
+  .scene.flushing .zone-water { transform-origin: 160px 386px; animation: flush 3.6s ease-in-out 1; }
+}
+@keyframes swirl { to { transform: rotate(360deg); } }
+@keyframes bob { 50% { transform: translateY(2px); } }
+@keyframes splash {
+  0% { transform: translateY(-60px); opacity: 0; }
+  60% { transform: translateY(4px); opacity: 1; }
+  80% { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-16px); }
+  70% { transform: translateY(2px); }
+}
+@keyframes flush {
+  0% { transform: rotate(0) scale(1); opacity: 1; }
+  60% { transform: rotate(540deg) scale(.2); opacity: 0; }
+  61% { transform: rotate(0) scale(.2); opacity: 0; }
+  100% { transform: rotate(0) scale(1); opacity: 1; }
+}

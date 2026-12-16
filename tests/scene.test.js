@@ -28,3 +28,35 @@ test('team names are escaped', () => {
   assert.ok(svg.includes('&lt;script&gt;'));
   assert.ok(!svg.includes('<script>'));
 });
+
+// --- Task 6: kickoff, tie, flush ---
+test('kickoff scene shows the pending tag and no gaps', () => {
+  const rows = teamRows().map((r) => ({ ...r, wk15: '', wk16: '' }));
+  const svg = sceneSvg(vmFor(rows));
+  assert.ok(svg.includes('kickoff pending'));
+  assert.ok(!/[+−]\d/.test(svg));
+});
+
+test('tied rim shows its tag', () => {
+  const rows = teamRows().map((r) => (r.name === 'Mike' ? { ...r, wk15: '91.1', wk16: '92.1' } : r));
+  assert.ok(sceneSvg(vmFor(rows)).includes('tied at the rim'));
+});
+
+test('flush scene: matchup with wk17, escaped teams, plaque only when final', () => {
+  const rows = teamRows().map((r) => (r.name === 'Mike' ? { ...r, wk17: '90.5' } : r.name === 'Dave' ? { ...r, wk17: '101.2' } : r));
+  const live = sceneSvg(vmFor(rows, { current_week: '17' }));
+  assert.ok(live.includes('101.2') && live.includes('90.5'));
+  assert.ok(live.includes('Escaped'));
+  assert.ok(!live.includes('League loser'));
+  const done = sceneSvg(vmFor(rows, { current_week: '17', final: 'yes' }));
+  assert.ok(done.includes('League loser, 2026'));
+  assert.ok(done.includes('class="plaque"'));
+  assert.ok(/class="plaque"[\s\S]*Mike/.test(done));
+});
+
+test('kickoff hides ranks', () => {
+  const rows = teamRows().map((r) => ({ ...r, wk15: '', wk16: '' }));
+  const svg = sceneSvg(vmFor(rows));
+  assert.ok(svg.includes('Awaiting kickoff'));
+  assert.ok(!/>(7|8|9|10|11|12)<\/text>/.test(svg));
+});
