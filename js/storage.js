@@ -34,9 +34,12 @@ export function createStore(storage = globalThis.localStorage) {
 }
 
 // An unpublished sheet returns an HTML sign-in page, not CSV.
-export function looksLikeTeamsCsv(text) {
+function headerHas(text, required) {
   const firstLine = String(text ?? '').replace(/^﻿/, '').split(/\r?\n/, 1)[0];
   if (!firstLine || firstLine.trimStart().startsWith('<')) return false;
   const cells = firstLine.split(',').map((c) => c.trim().replace(/^"|"$/g, '').toLowerCase());
-  return cells.includes('name') && cells.includes('group');
+  return required.every((h) => cells.includes(h));
 }
+
+export const looksLikeTeamsCsv = (text) => headerHas(text, ['name', 'group']);
+export const looksLikeSettingsCsv = (text) => headerHas(text, ['key', 'value']);

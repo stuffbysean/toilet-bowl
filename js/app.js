@@ -2,7 +2,8 @@
 import { parseCsv } from './csv.js';
 import { buildSettings, buildStandings, rimCrossings, zonesByName } from './standings.js';
 import { mountScene, showTeamCard, playEffects } from './scene.js';
-import { createStore, looksLikeTeamsCsv } from './storage.js';
+import { createStore, looksLikeTeamsCsv, looksLikeSettingsCsv } from './storage.js';
+import { fetchText } from './fetch.js';
 import { REFRESH_MS, sources } from './config.js';
 
 const params = new URLSearchParams(location.search);
@@ -16,13 +17,6 @@ let inFlight = null;
 let lastLoadAt = 0;
 const MIN_GAP_MS = 15000;
 
-async function fetchText(url) {
-  const sep = url.includes('?') ? '&' : '?';
-  const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  return res.text();
-}
-
 async function fetchSheet() {
   if (params.get('dev')) {
     const { devData } = await import('./dev-fixture.js');
@@ -31,6 +25,7 @@ async function fetchSheet() {
   const src = sources(params);
   const [teamsCsv, settingsCsv] = await Promise.all([fetchText(src.teams), fetchText(src.settings)]);
   if (!looksLikeTeamsCsv(teamsCsv)) throw new Error('Teams tab is not CSV (is the sheet published?)');
+  if (!looksLikeSettingsCsv(settingsCsv)) throw new Error('Settings tab is not CSV (is it published?)');
   return { rows: { teamRows: parseCsv(teamsCsv), settingsRows: parseCsv(settingsCsv) }, csv: { teamsCsv, settingsCsv } };
 }
 

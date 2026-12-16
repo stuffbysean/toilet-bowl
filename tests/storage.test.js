@@ -51,3 +51,11 @@ test('looksLikeTeamsCsv tells data from an HTML page', () => {
   assert.equal(looksLikeTeamsCsv('﻿"name","initials","group"\r\n'), true);
   assert.equal(looksLikeTeamsCsv(''), false);
 });
+
+// --- Final review fixes ---
+import { looksLikeSettingsCsv } from '../js/storage.js';
+test('looksLikeSettingsCsv rejects HTML and accepts key/value CSV', () => {
+  assert.equal(looksLikeSettingsCsv('<html><body>Sign in</body></html>'), false);
+  assert.equal(looksLikeSettingsCsv('key,value,notes\nseason,2026,'), true);
+  assert.equal(looksLikeSettingsCsv(''), false);
+});

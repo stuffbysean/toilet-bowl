@@ -13,7 +13,13 @@ main {
 .team { cursor: pointer; outline: none; }
 .team:focus-visible .hit { stroke: var(--gold); stroke-width: 1.5; }
 .banner { margin: 0; padding: 10px 16px; background: #FAEEDA; color: #633806; font-size: 14px; text-align: center; }
-.clogged { padding: 0 24px 32px; text-align: center; font-size: 16px; }
+.clogged {
+  position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); width: min(80%, 320px);
+  padding: 18px 20px; text-align: center; font-size: 16px; background: var(--ivory);
+  border: 1.5px solid var(--gold); border-radius: 12px; box-shadow: 0 8px 24px rgba(58, 47, 30, .18);
+}
+.clogged p { margin: 0 0 12px; }
+.clogged[hidden] { display: none; }
 .clogged button {
   font: inherit; padding: 12px 24px; min-height: 44px; border-radius: 999px;
   border: 1.5px solid var(--ink); background: var(--ivory); color: var(--ink);

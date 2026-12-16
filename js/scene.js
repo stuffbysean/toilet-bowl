@@ -11,8 +11,8 @@ const C = {
 const SERIF = "font-family:'Cinzel',Georgia,'Times New Roman',serif";
 const BODY = "font-family:Georgia,'Times New Roman',serif";
 const PILLAR_X = [24, 64, 130, 190, 256, 296];
-const LID_ROWS_Y = [232, 258, 284, 310];
-const WATER_ROWS_Y = [372, 400];
+const LID_ROWS_Y = [199, 238, 277, 316];
+const WATER_ROWS_Y = [366, 405];
 
 export function escapeXml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -80,7 +80,7 @@ function toilet(vm) {
     `<rect x="104" y="138" width="112" height="44" rx="8" fill="${C.tank}" stroke="${C.stone}" stroke-width="1.5"/>`,
     `<rect x="190" y="148" width="18" height="5" rx="2" fill="${C.gold}"/>`,
     `<rect x="84" y="164" width="152" height="190" rx="60" fill="${C.porcelain}" stroke="${C.stone}" stroke-width="2"/>`,
-    text(160, 206, lidTitle, `fill:${C.inkSoft};${BODY};font-size:11px;font-style:italic`, 'text-anchor="middle"'),
+    text(160, 180, lidTitle, `fill:${C.inkSoft};${BODY};font-size:11px;font-style:italic`, 'text-anchor="middle"'),
     lidTeams.slice(0, 4).map((b, i) => teamRow(b, LID_ROWS_Y[i], 'lid', flush ? '' : null)).join(''),
     `<path d="M30 388 C34 452 98 472 118 494 L112 540 L208 540 L202 494 C222 472 286 452 290 388 Z" fill="${C.porcelain}" stroke="${C.stone}" stroke-width="2"/>`,
     `<path d="M60 436 C90 466 230 466 260 436" fill="none" stroke="#EFE9DC" stroke-width="6"/>`,
@@ -101,7 +101,7 @@ function teamRow(b, y, place, value = null) {
   const nameColor = inWater ? C.waterInk : C.ink;
   const [rankX, nameX, gapX, hitX, hitW] = inWater ? [86, 98, 224, 70, 180] : [98, 110, 226, 86, 148];
   return `<g class="team zone-${b.zone}" data-name="${escapeXml(b.name)}" role="button" tabindex="0">`
-    + `<rect class="hit" x="${hitX}" y="${y - 18}" width="${hitW}" height="26" fill="transparent"/>`
+    + `<rect class="hit" x="${hitX}" y="${y - 26}" width="${hitW}" height="39" fill="transparent"/>`
     + text(rankX, y, b.gap === null && value === null ? '' : String(b.rank), `fill:${C.inkSoft};${BODY};font-size:11px`, 'text-anchor="middle"')
     + text(nameX, y, clip(b.name, 11), `fill:${nameColor};${BODY};font-size:14px`)
     + text(gapX, y, value ?? formatGap(b.gap, b.zone), `fill:${gapColor};${BODY};font-size:14px;font-variant-numeric:tabular-nums`, 'text-anchor="end"')

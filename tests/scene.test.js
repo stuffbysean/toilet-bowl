@@ -60,3 +60,13 @@ test('kickoff hides ranks', () => {
   assert.ok(svg.includes('Awaiting kickoff'));
   assert.ok(!/>(7|8|9|10|11|12)<\/text>/.test(svg));
 });
+
+test('team tap targets are at least 39 viewBox units tall (44px at 360px wide)', () => {
+  const svg = sceneSvg(vmFor());
+  const heights = [...svg.matchAll(/class="hit"[^>]*height="(\d+)"/g)].map((m) => Number(m[1]));
+  assert.equal(heights.length, 6);
+  assert.ok(heights.every((h) => h >= 39), heights.join(','));
+  const ys = [...svg.matchAll(/class="hit"[^>]*y="([\d.]+)"/g)].map((m) => Number(m[1]));
+  const lid = ys.slice(0, 4);
+  for (let i = 1; i < lid.length; i++) assert.ok(lid[i] - lid[i - 1] >= 39, 'lid rows overlap');
+});
